@@ -1,0 +1,62 @@
+<resources>
+    <string name="app_name">HIIT Timer</string>
+
+    <string name="status_ready">READY</string>
+    <string name="status_running">RUNNING</string>
+    <string name="status_paused">PAUSED</string>
+    <string name="status_done">DONE!</string>
+
+    <string name="phase_next_beep">NEXT BEEP IN</string>
+    <string name="phase_workout_complete">FINISH LINE!</string>
+    <string name="stat_total_left">TOTAL LEFT</string>
+    <string name="stat_round">ROUND</string>
+
+    <string name="action_start">START</string>
+    <string name="action_pause">PAUSE</string>
+    <string name="action_resume">RESUME</string>
+    <string name="action_reset">RESET</string>
+    <string name="action_restart">RESTART</string>
+
+    <string name="preset_30_3">30m / 3m</string>
+    <string name="preset_20_2">20m / 2m</string>
+    <string name="preset_15_1">15m / 1m</string>
+    <string name="preset_10_30">10m / 30s</string>
+
+    <string name="settings_title">TIMER &amp; SOUND SETUP</string>
+    <string name="label_total_time">Total Time (min)</string>
+    <string name="label_interval_time">Beep Every (min)</string>
+    <string name="label_length_scale">Length Scale</string>
+    <string name="label_interval_sound">Interval Sound</string>
+    <string name="label_finish_sound">Finish Sound</string>
+    <string name="badge_3x_beep">3x BEEP</string>
+    <string name="badge_5s_finale">5s FINALE</string>
+    <string name="pocket_mode_active">Runs in background with screen off</string>
+
+    <string name="sound_bell">Boxing Bell (3x)</string>
+    <string name="sound_powerup">Arcade Power-Up (3x)</string>
+    <string name="sound_triple">Sharp Alert (3x)</string>
+    <string name="sound_laser">Laser Pulse (3x)</string>
+    <string name="sound_buzz">Deep Buzz (3x)</string>
+
+    <string name="finish_applause_fanfare">Victory Clapping &amp; Fanfare (5s)</string>
+    <string name="finish_bell_cheers">Finish Bell &amp; Crowd Cheers (5s)</string>
+    <string name="finish_grand_fanfare">Champion Brass Fanfare (5s)</string>
+    <string name="finish_crowd_applause">Stadium Applause (5s)</string>
+    <string name="finish_victory_chimes">Golden Victory Chimes (5s)</string>
+
+    <string name="btn_test_beep">Test 3x Beep</string>
+    <string name="btn_test_finish">Test Finish</string>
+    <string name="btn_sound_on">Sound: ON</string>
+    <string name="btn_sound_off">Sound: OFF</string>
+    <string name="btn_vibrate_on">Haptics: ON</string>
+    <string name="btn_vibrate_off">Haptics: OFF</string>
+
+    <string name="notif_channel_name">HIIT Timer Active</string>
+    <string name="notif_channel_desc">Keeps workout interval timer and sounds running with screen off</string>
+
+    <string name="cd_sound_toggle">Toggle sound</string>
+    <string name="cd_vibrate_toggle">Toggle haptic feedback</string>
+    <string name="cd_start_pause">Start or pause timer</string>
+    <string name="cd_reset">Reset timer</string>
+    <string name="cd_progress_ring">Workout progress ring</string>
+</resources>

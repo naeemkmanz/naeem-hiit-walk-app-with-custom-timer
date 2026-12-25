@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>HIIT Interval Timer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      transition: background-color 0.15s ease;
+    }
+
+    body.flash {
+      background-color: #ea580c;
+    }
+
+    body.flash-finish {
+      background-color: #16a34a;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #f97316;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+    }
+
+    .badge.done {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #22c55e;
+    }
+
+    .timer-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 28px 16px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .label {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .big-time {
+      font-size: 64px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid #334155;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f97316, #fb923c);
+      transition: width 0.2s linear;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid #334155;
+      padding-top: 14px;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn:active {
+      background: #f97316;
+      color: #0f172a;
+      border-color: #f97316;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .btn-main {
+      background: #f97316;
+      color: #0f172a;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
+    }
+
+    .btn-main.running {
+      background: #eab308;
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.35);
+    }
+
+    .btn-reset {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .settings-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .settings-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f97316;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: #f97316;
+    }
+
+    .test-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-finish-test {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    @media (max-width: 360px) {
+      .big-time { font-size: 52px; }
+      .presets { grid-template-columns: repeat(2, 1fr); }
+      .test-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>HIIT TIMER</h1>
+      <span class="badge" id="statusBadge">READY</span>
+    </div>
+
+    <div class="timer-card">
+      <div class="label" id="phaseLabel">NEXT BEEP IN</div>
+      <div class="big-time" id="intervalDisplay">03:00</div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="stats-row">
+        <div>
+          <div class="stat-val" id="totalDisplay">30:00</div>
+          <div class="stat-lbl">Total Left</div>
+        </div>
+        <div>
+          <div class="stat-val" id="roundDisplay">1 / 10</div>
+          <div class="stat-lbl">Round</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="presets">
+      <button type="button" class="preset-btn" onclick="applyPreset(30, 3)">30m / 3m</button>
+      <button type="button" class="preset-btn" onclick="applyPreset(20, 2)">20m / 2m</button>
+      <button type="button" class="preset-btn" onclick="applyPreset(15, 1)">15m / 1m</button>
+      <button type="button" class="preset-btn" onclick="applyPreset(10, 0.5)">10m / 30s</button>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn-main" id="startBtn" onclick="toggleTimer()">START</button>
+      <button type="button" class="btn-reset" onclick="resetTimer()">RESET</button>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-title">Timer &amp; Sound Setup</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="totalMin">Total Time (min)</label>
+          <input type="number" id="totalMin" value="30" min="1" max="180" step="1" onchange="updateSettings()" />
+        </div>
+        <div class="field">
+          <label for="intervalMin">Beep Every (min)</label>
+          <input type="number" id="intervalMin" value="3" min="0.1" max="60" step="0.1" onchange="updateSettings()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="beepDur">Length Scale (sec)</label>
+          <input type="number" id="beepDur" value="0.8" min="0.2" max="4" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="beepTone">Interval Sound</label>
+          <select id="beepTone" onchange="testBeep()">
+            <option value="bell" selected>🥊 Boxing Bell</option>
+            <option value="powerup">⚡ Arcade Power-Up</option>
+            <option value="triple">📣 Triple Alert</option>
+            <option value="laser">🚀 Laser Pulse</option>
+            <option value="buzz">🔊 Deep Buzz</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="test-row">
+        <button type="button" class="btn-secondary" onclick="testBeep()">🔔 Test Beep</button>
+        <button type="button" class="btn-secondary btn-finish-test" onclick="testFinish()">🏆 Test Finish</button>
+        <button type="button" class="btn-secondary" id="muteBtn" onclick="toggleMute()">Sound: ON</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var audioCtx = null;
+    var keepAliveOsc = null;
+    var keepAliveGain = null;
+    var timerId = null;
+    var isRunning = false;
+    var isMuted = false;
+    var wakeLock = null;
+
+    var totalSeconds = 30 * 60;
+    var intervalSeconds = 3 * 60;
+    var elapsedBeforePause = 0;
+    var startTimestamp = 0;
+    var lastBeepIndex = 0;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          var AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            audioCtx = new AudioContext();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function startKeepAliveAudio() {
+      initAudio();
+      if (!audioCtx || keepAliveOsc) return;
+      try {
+        keepAliveOsc = audioCtx.createOscillator();
+        keepAliveGain = audioCtx.createGain();
+        keepAliveOsc.type = 'sine';
+        keepAliveOsc.frequency.setValueAtTime(100, audioCtx.currentTime);
+        keepAliveGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        keepAliveOsc.connect(keepAliveGain);
+        keepAliveGain.connect(audioCtx.destination);
+        keepAliveOsc.start();
+      } catch (e) {}
+    }
+
+    function stopKeepAliveAudio() {
+      try {
+        if (keepAliveOsc) {
+          keepAliveOsc.stop();
+          keepAliveOsc.disconnect();
+          keepAliveOsc = null;
+        }
+        if (keepAliveGain) {
+          keepAliveGain.disconnect();
+          keepAliveGain = null;
+        }
+      } catch (e) {}
+    }
+
+    function toneNote(freq, startOffset, duration, type, peakGain, endFreq) {
+      var now = audioCtx.currentTime + startOffset;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+      }
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peakGain || 0.7, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.04);
+    }
+
+    function playFinishFanfare() {
+      // Triple Boxing Bell (Ding-Ding-Ding!) + Victory Fanfare
+      var bellHits = [0.0, 0.42, 0.84];
+      for (var i = 0; i < bellHits.length; i++) {
+        var t = bellHits[i];
+        toneNote(820, t, 0.55, 'sine', 0.85);
+        toneNote(1648, t, 0.42, 'triangle', 0.4);
+        toneNote(2460, t, 0.25, 'sine', 0.25);
+      }
+      // Ascending Victory Chord after the 3 dings
+      toneNote(523.25, 1.35, 0.3, 'triangle', 0.75);  // C5
+      toneNote(659.25, 1.52, 0.3, 'triangle', 0.75);  // E5
+      toneNote(783.99, 1.69, 0.35, 'triangle', 0.8);  // G5
+      toneNote(1046.5, 1.86, 1.1, 'sine', 0.9);       // C6 (long ring)
+      toneNote(523.25, 1.86, 1.1, 'sine', 0.45);      // C5 harmony
+      toneNote(783.99, 1.86, 1.1, 'sine', 0.4);       // G5 harmony
+    }
+
+    function playSoundStyle(style, scale, isFinal) {
+      if (isFinal) {
+        playFinishFanfare();
+        return;
+      }
+
+      if (style === 'bell') {
+        toneNote(800, 0.0, 1.1 * scale, 'sine', 0.75);
+        toneNote(1612, 0.0, 0.75 * scale, 'triangle', 0.35);
+        toneNote(2410, 0.0, 0.45 * scale, 'sine', 0.22);
+        toneNote(3120, 0.0, 0.25 * scale, 'square', 0.06);
+      } else if (style === 'powerup') {
+        toneNote(440, 0.0, 0.16 * scale, 'square', 0.35, 660);
+        toneNote(660, 0.12 * scale, 0.18 * scale, 'square', 0.38, 990);
+        toneNote(990, 0.26 * scale, 0.42 * scale, 'triangle', 0.65, 1320);
+      } else if (style === 'triple') {
+        toneNote(920, 0.0, 0.14 * scale, 'sawtooth', 0.35);
+        toneNote(920, 0.22 * scale, 0.14 * scale, 'sawtooth', 0.35);
+        toneNote(1180, 0.44 * scale, 0.28 * scale, 'sawtooth', 0.45);
+      } else if (style === 'laser') {
+        toneNote(1400, 0.0, 0.28 * scale, 'sawtooth', 0.35, 220);
+        toneNote(700, 0.22 * scale, 0.32 * scale, 'triangle', 0.5, 1100);
+      } else {
+        toneNote(220, 0.0, 0.55 * scale, 'sawtooth', 0.4, 180);
+      }
+    }
+
+    function flashScreen(isFinal) {
+      if (isFinal) {
+        var count = 0;
+        var f = setInterval(function () {
+          document.body.classList.toggle('flash-finish');
+          count++;
+          if (count >= 6) {
+            clearInterval(f);
+            document.body.classList.remove('flash-finish');
+          }
+        }, 250);
+      } else {
+        document.body.classList.add('flash');
+        setTimeout(function () {
+          document.body.classList.remove('flash');
+        }, 280);
+      }
+    }
+
+    function playBeep(isFinal) {
+      flashScreen(isFinal);
+
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate(isFinal ? [350, 120, 350, 120, 600] : [220, 90, 220]);
+        }
+      } catch (e) {}
+
+      if (isMuted) return;
+
+      initAudio();
+      if (!audioCtx) return;
+
+      var scale = parseFloat(document.getElementById('beepDur').value) || 0.8;
+      if (scale < 0.2) scale = 0.2;
+      if (scale > 4) scale = 4;
+      var style = document.getElementById('beepTone').value || 'bell';
+
+      try {
+        playSoundStyle(style, scale, isFinal);
+      } catch (e) {}
+    }
+
+    function testBeep() {
+      initAudio();
+      playBeep(false);
+    }
+
+    function testFinish() {
+      initAudio();
+      playBeep(true);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteBtn').textContent = isMuted ? 'Sound: OFF' : 'Sound: ON';
+    }
+
+    function formatTime(sec) {
+      var s = Math.max(0, Math.ceil(sec));
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+    }
+
+    function renderFromElapsed(elapsed) {
+      var remainingTotal = Math.max(0, totalSeconds - elapsed);
+      var totalRounds = Math.max(1, Math.ceil(totalSeconds / intervalSeconds));
+      var currentRound = Math.min(totalRounds, Math.floor(elapsed / intervalSeconds) + 1);
+      var intoInterval = elapsed % intervalSeconds;
+      var remainingInterval = remainingTotal <= 0 ? 0 : Math.min(remainingTotal, intervalSeconds - intoInterval);
+
+      document.getElementById('intervalDisplay').textContent = formatTime(remainingInterval);
+      document.getElementById('totalDisplay').textContent = formatTime(remainingTotal);
+      document.getElementById('roundDisplay').textContent = currentRound + ' / ' + totalRounds;
+
+      var pct = totalSeconds > 0 ? (elapsed / totalSeconds) * 100 : 0;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    }
+
+    function updateSettings() {
+      var tMin = parseFloat(document.getElementById('totalMin').value) || 30;
+      var iMin = parseFloat(document.getElementById('intervalMin').value) || 3;
+      if (tMin < 0.1) tMin = 0.1;
+      if (iMin < 0.1) iMin = 0.1;
+
+      totalSeconds = Math.round(tMin * 60);
+      intervalSeconds = Math.round(iMin * 60);
+      if (intervalSeconds > totalSeconds) {
+        intervalSeconds = totalSeconds;
+      }
+
+      if (!isRunning) {
+        elapsedBeforePause = 0;
+        lastBeepIndex = 0;
+        renderFromElapsed(0);
+      }
+    }
+
+    function applyPreset(tMin, iMin) {
+      if (isRunning) pauseTimer();
+      document.getElementById('totalMin').value = tMin;
+      document.getElementById('intervalMin').value = iMin;
+      updateSettings();
+    }
+
+    function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          navigator.wakeLock.request('screen').then(function (lock) {
+            wakeLock = lock;
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (wakeLock) {
+          wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    function tick() {
+      if (!isRunning) return;
+
+      var now = Date.now();
+      var elapsed = elapsedBeforePause + (now - startTimestamp) / 1000;
+
+      if (elapsed >= totalSeconds) {
+        renderFromElapsed(totalSeconds);
+        // Play special finish alarm FIRST, then stop keep-alive after sound finishes
+        playBeep(true);
+        pauseTimer(true);
+        var badge = document.getElementById('statusBadge');
+        badge.textContent = 'DONE!';
+        badge.classList.add('done');
+        document.getElementById('phaseLabel').textContent = 'WORKOUT COMPLETE';
+        return;
+      }
+
+      var currentBeepIndex = Math.floor(elapsed / intervalSeconds);
+      if (currentBeepIndex > lastBeepIndex) {
+        lastBeepIndex = currentBeepIndex;
+        playBeep(false);
+      }
+
+      renderFromElapsed(elapsed);
+    }
+
+    function startTimer() {
+      initAudio();
+      startKeepAliveAudio();
+
+      if (elapsedBeforePause >= totalSeconds) {
+        elapsedBeforePause = 0;
+        lastBeepIndex = 0;
+      }
+
+      isRunning = true;
+      startTimestamp = Date.now();
+      var badge = document.getElementById('statusBadge');
+      badge.textContent = 'RUNNING';
+      badge.classList.remove('done');
+      document.getElementById('startBtn').textContent = 'PAUSE';
+      document.getElementById('startBtn').classList.add('running');
+      document.getElementById('phaseLabel').textContent = 'NEXT BEEP IN';
+      requestWakeLock();
+
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(tick, 250);
+    }
+
+    function pauseTimer(delayStopAudio) {
+      if (isRunning) {
+        elapsedBeforePause += (Date.now() - startTimestamp) / 1000;
+      }
+      isRunning = false;
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      if (delayStopAudio) {
+        setTimeout(stopKeepAliveAudio, 3200);
+      } else {
+        stopKeepAliveAudio();
+      }
+      releaseWakeLock();
+
+      document.getElementById('startBtn').textContent = 'START';
+      document.getElementById('startBtn').classList.remove('running');
+      document.getElementById('statusBadge').textContent = 'PAUSED';
+    }
+
+    function toggleTimer() {
+      if (isRunning) {
+        pauseTimer(false);
+      } else {
+        startTimer();
+      }
+    }
+
+    function resetTimer() {
+      pauseTimer(false);
+      elapsedBeforePause = 0;
+      lastBeepIndex = 0;
+      updateSettings();
+      var badge = document.getElementById('statusBadge');
+      badge.textContent = 'READY';
+      badge.classList.remove('done');
+      document.getElementById('phaseLabel').textContent = 'NEXT BEEP IN';
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && isRunning) {
+        tick();
+      }
+    });
+
+    updateSettings();
+  </script>
+</body>
+</html>

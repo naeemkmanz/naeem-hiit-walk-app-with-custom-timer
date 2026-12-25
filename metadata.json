@@ -1,0 +1,6 @@
+{
+  "name": "HIIT Timer",
+  "description": "High-intensity interval timer with presets, customizable interval cues, and a rich single-strike victory finish sound.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
